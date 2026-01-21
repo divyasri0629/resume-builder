@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Resume Builder</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<div class="container">
+  <h1>Resume Builder</h1>
+
+  <!-- Multi-Step Form -->
+  <form id="resumeForm">
+
+    <!-- Step 1: Personal Info -->
+    <div class="form-step active" data-step="1">
+      <h2>Personal Info</h2>
+      <input id="name" placeholder="Full Name" required>
+      <input id="role" placeholder="Job Role" required>
+      <input id="email" placeholder="Email" type="email">
+      <input id="phone" placeholder="Phone Number">
+      <input id="linkedin" placeholder="LinkedIn URL">
+      <input id="github" placeholder="GitHub / Portfolio URL">
+      <div class="form-nav">
+        <button type="button" class="next-btn">Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Skills -->
+    <div class="form-step" data-step="2">
+      <h2>Skills</h2>
+      <input id="hardSkills" placeholder="Hard Skills (comma-separated)">
+      <input id="softSkills" placeholder="Soft Skills (comma-separated)">
+      <select id="skillLevel">
+        <option value="">Select Skill Level</option>
+        <option>Beginner</option>
+        <option>Intermediate</option>
+        <option>Expert</option>
+      </select>
+      <div class="form-nav">
+        <button type="button" class="prev-btn">← Previous</button>
+        <button type="button" class="next-btn">Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Experience -->
+    <div class="form-step" data-step="3">
+      <h2>Experience</h2>
+      <div id="experienceContainer"></div>
+      <button type="button" id="addExperienceBtn">+ Add Job</button>
+      <div class="form-nav">
+        <button type="button" class="prev-btn">← Previous</button>
+        <button type="button" class="next-btn">Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Education -->
+    <div class="form-step" data-step="4">
+      <h2>Education</h2>
+      <div id="educationContainer"></div>
+      <button type="button" id="addEducationBtn">+ Add Education</button>
+      <div class="form-nav">
+        <button type="button" class="prev-btn">← Previous</button>
+        <button type="button" class="next-btn">Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 5: Projects -->
+    <div class="form-step" data-step="5">
+      <h2>Projects</h2>
+      <div id="projectContainer"></div>
+      <button type="button" id="addProjectBtn">+ Add Project</button>
+      <div class="form-nav">
+        <button type="button" class="prev-btn">← Previous</button>
+        <button type="button" class="next-btn">Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 6: Achievements -->
+    <div class="form-step" data-step="6">
+      <h2>Achievements / Awards</h2>
+      <div id="achievementContainer"></div>
+      <button type="button" id="addAchievementBtn">+ Add Achievement</button>
+      <div class="form-nav">
+        <button type="button" class="prev-btn">← Previous</button>
+        <button type="button" class="next-btn">Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 7: Certifications -->
+    <div class="form-step" data-step="7">
+      <h2>Certifications</h2>
+      <div id="certContainer"></div>
+      <button type="button" id="addCertBtn">+ Add Certification</button>
+      <div class="form-nav">
+        <button type="button" class="prev-btn">← Previous</button>
+        <button type="button" class="next-btn">Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 8: Languages & Hobbies -->
+    <div class="form-step" data-step="8">
+      <h2>Languages & Interests</h2>
+      <input id="languages" placeholder="Languages (comma-separated)">
+      <input id="hobbies" placeholder="Hobbies / Interests (comma-separated)">
+      <div class="form-nav">
+        <button type="button" class="prev-btn">← Previous</button>
+        <button type="submit">Generate Resume ✅</button>
+      </div>
+    </div>
+
+  </form>
+
+  <!-- Preview & Download -->
+  <div id="preview" class="preview" style="display:none;"></div>
+  <button id="downloadBtn" style="display:none;">Download PDF</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
