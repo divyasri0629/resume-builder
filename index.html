@@ -1,126 +1,910 @@
 <!DOCTYPE html>
-<base href="/resume-builder/">
-
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Resume Builder</title>
-<link rel="stylesheet" href="style.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<title>Resume Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2430;
+    --paper:#FDFCFA;
+    --slate:#5B6573;
+    --amber:#D98E2C;
+    --amber-dark:#B9740F;
+    --hairline:#E4E1DA;
+    --panel-bg:#F4F2ED;
+    --danger:#B5453A;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--panel-bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{color:var(--amber-dark);}
+
+  /* ===== App shell ===== */
+  .app{
+    display:flex;
+    min-height:100vh;
+  }
+
+  /* ===== Form panel ===== */
+  .form-panel{
+    width:440px;
+    min-width:440px;
+    background:var(--paper);
+    border-right:1px solid var(--hairline);
+    height:100vh;
+    overflow-y:auto;
+    padding:28px 28px 80px;
+  }
+
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    margin-bottom:4px;
+  }
+  .brand-mark{
+    width:10px;height:10px;
+    background:var(--amber);
+    border-radius:2px;
+    flex-shrink:0;
+    transform:rotate(45deg);
+  }
+  .brand-name{
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:0.02em;
+  }
+  .brand-sub{
+    font-size:12.5px;
+    color:var(--slate);
+    margin:0 0 24px;
+  }
+
+  .section-block{
+    border:1px solid var(--hairline);
+    border-radius:10px;
+    margin-bottom:14px;
+    background:var(--paper);
+    overflow:hidden;
+  }
+  .section-head{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:13px 16px;
+    background:transparent;
+    border:none;
+    cursor:pointer;
+    font-family:inherit;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--ink);
+    text-align:left;
+  }
+  .section-head:hover{background:#FAF8F4;}
+  .section-head .chev{
+    color:var(--slate);
+    transition:transform 0.18s ease;
+    font-size:12px;
+  }
+  .section-head[aria-expanded="true"] .chev{transform:rotate(90deg);}
+
+  .section-body{
+    padding:0 16px 16px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .section-body.collapsed{display:none;}
+
+  label{
+    font-size:11.5px;
+    font-weight:600;
+    color:var(--slate);
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    margin-bottom:-4px;
+  }
+
+  input[type="text"], input[type="email"], input[type="tel"], input[type="url"], textarea{
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    padding:9px 11px;
+    border:1px solid var(--hairline);
+    border-radius:7px;
+    background:#fff;
+    color:var(--ink);
+    width:100%;
+    transition:border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  textarea{resize:vertical;min-height:54px;font-family:'Inter',sans-serif;line-height:1.45;}
+  input:focus, textarea:focus{
+    outline:none;
+    border-color:var(--amber);
+    box-shadow:0 0 0 3px rgba(217,142,44,0.15);
+  }
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+
+  .entry-card{
+    border:1px solid var(--hairline);
+    border-radius:8px;
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    background:#FAF8F4;
+    position:relative;
+  }
+
+  .entry-remove{
+    align-self:flex-end;
+    background:none;
+    border:none;
+    color:var(--danger);
+    font-size:11.5px;
+    font-weight:600;
+    cursor:pointer;
+    padding:2px 4px;
+  }
+  .entry-remove:hover{text-decoration:underline;}
+
+  .add-btn{
+    border:1.5px dashed var(--hairline);
+    background:none;
+    color:var(--slate);
+    font-size:12.5px;
+    font-weight:600;
+    padding:9px;
+    border-radius:7px;
+    cursor:pointer;
+    font-family:inherit;
+    transition:border-color 0.15s ease, color 0.15s ease;
+  }
+  .add-btn:hover{border-color:var(--amber);color:var(--amber-dark);}
+
+  .skill-input-row{display:flex;gap:6px;}
+  .skill-input-row input{flex:1;}
+  .skill-add{
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    border-radius:7px;
+    padding:0 14px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .skill-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+  .chip{
+    background:#fff;
+    border:1px solid var(--hairline);
+    border-radius:999px;
+    padding:5px 10px 5px 12px;
+    font-size:12.5px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .chip button{
+    background:none;border:none;color:var(--slate);cursor:pointer;
+    font-size:13px;line-height:1;padding:0;
+  }
+  .chip button:hover{color:var(--danger);}
+
+  .hint{font-size:11.5px;color:var(--slate);margin-top:-2px;line-height:1.4;}
+
+  /* ===== Top bar over preview ===== */
+  .preview-area{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+  }
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 28px;
+    border-bottom:1px solid var(--hairline);
+    background:var(--paper);
+  }
+  .topbar-title{font-size:13px;color:var(--slate);font-weight:500;}
+  .topbar-title strong{color:var(--ink);}
+
+  .template-switch{
+    display:flex;
+    gap:6px;
+    background:#EFEDE7;
+    padding:3px;
+    border-radius:8px;
+  }
+  .template-switch button{
+    border:none;
+    background:none;
+    padding:6px 12px;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--slate);
+    border-radius:6px;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .template-switch button.active{
+    background:#fff;
+    color:var(--ink);
+    box-shadow:0 1px 2px rgba(0,0,0,0.08);
+  }
+
+  .download-btn{
+    background:var(--amber);
+    color:#1B2430;
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    font-size:13.5px;
+    font-weight:700;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-family:inherit;
+    transition:background 0.15s ease, transform 0.1s ease;
+  }
+  .download-btn:hover{background:var(--amber-dark);color:#fff;}
+  .download-btn:active{transform:scale(0.98);}
+
+  .preview-scroll{
+    flex:1;
+    overflow-y:auto;
+    display:flex;
+    justify-content:center;
+    padding:36px 24px 80px;
+  }
+
+  /* ===== Resume paper ===== */
+  .paper{
+    width:760px;
+    min-height:1000px;
+    background:var(--paper);
+    box-shadow:0 1px 3px rgba(0,0,0,0.06), 0 18px 40px -12px rgba(27,36,48,0.18);
+    padding:56px 60px;
+    font-family:'Source Serif 4', serif;
+    color:#222;
+  }
+
+  .r-name{
+    font-size:34px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    margin:0 0 4px;
+  }
+  .r-role{
+    font-size:15px;
+    color:var(--amber-dark);
+    font-weight:600;
+    font-family:'Inter',sans-serif;
+    margin:0 0 10px;
+  }
+  .r-contact{
+    font-family:'Inter',sans-serif;
+    font-size:12.5px;
+    color:var(--slate);
+    display:flex;
+    flex-wrap:wrap;
+    gap:4px 12px;
+    margin-bottom:22px;
+    padding-bottom:18px;
+    border-bottom:2px solid var(--ink);
+  }
+  .r-contact span{display:inline-flex;align-items:center;}
+  .r-contact a{color:var(--slate);text-decoration:none;}
+
+  .r-section{margin-bottom:20px;}
+  .r-section:last-child{margin-bottom:0;}
+  .r-section-title{
+    font-family:'Inter',sans-serif;
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--ink);
+    margin:0 0 10px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .r-section-title::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--hairline);
+  }
+
+  .r-summary{font-size:14px;line-height:1.6;color:#333;margin:0;}
+
+  .r-item{margin-bottom:14px;}
+  .r-item:last-child{margin-bottom:0;}
+  .r-item-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:2px;
+  }
+  .r-item-title{font-size:15px;font-weight:700;margin:0;}
+  .r-item-sub{
+    font-family:'Inter',sans-serif;
+    font-size:12.5px;
+    color:var(--amber-dark);
+    font-weight:600;
+  }
+  .r-item-date{
+    font-family:'Inter',sans-serif;
+    font-size:11.5px;
+    color:var(--slate);
+    white-space:nowrap;
+    font-weight:500;
+  }
+  .r-item-body{font-size:13.5px;line-height:1.55;color:#333;margin:4px 0 0;}
+  .r-item-body ul{margin:4px 0 0;padding-left:18px;}
+  .r-item-body li{margin-bottom:3px;}
+
+  .r-skills{display:flex;flex-wrap:wrap;gap:7px;}
+  .r-skill-pill{
+    font-family:'Inter',sans-serif;
+    font-size:12px;
+    font-weight:500;
+    background:#F4F2ED;
+    border:1px solid var(--hairline);
+    border-radius:5px;
+    padding:4px 10px;
+  }
+
+  /* Template: Compact variant tweaks */
+  .paper.compact .r-name{font-size:28px;}
+  .paper.compact{padding:42px 52px;}
+  .paper.compact .r-section{margin-bottom:15px;}
+  .paper.compact .r-summary, .paper.compact .r-item-body{font-size:13px;}
+
+  .empty-msg{
+    font-family:'Inter',sans-serif;
+    color:#B6B0A4;
+    font-size:13px;
+    font-style:italic;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 980px){
+    .app{flex-direction:column;}
+    .form-panel{width:100%;min-width:0;height:auto;border-right:none;border-bottom:1px solid var(--hairline);}
+    .preview-area{height:auto;}
+    .paper{width:100%;max-width:760px;padding:32px 28px;}
+    .preview-scroll{padding:20px 14px 60px;}
+  }
+
+  /* ===== Focus visibility ===== */
+  button:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline:2px solid var(--amber-dark);
+    outline-offset:1px;
+  }
+
+  /* ===== Print rules ===== */
+  @media print{
+    body *{visibility:hidden;}
+    .paper, .paper *{visibility:visible;}
+    .paper{
+      position:absolute;
+      top:0; left:0;
+      width:100%;
+      box-shadow:none;
+      padding:18mm 16mm;
+    }
+    @page{size:A4;margin:0;}
+  }
+</style>
 </head>
 <body>
 
-<div class="container">
-  <h1>Resume Builder</h1>
+<div class="app">
 
-  <!-- Multi-Step Form -->
-  <form id="resumeForm">
+  <!-- ============ FORM PANEL ============ -->
+  <div class="form-panel" id="formPanel">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-name">Resume Builder</div>
+    </div>
+    <p class="brand-sub">Fill in your details on the left. Your resume updates live on the right.</p>
 
-    <!-- Step 1: Personal Info -->
-    <div class="form-step active" data-step="1">
-      <h2>Personal Info</h2>
-      <input id="name" placeholder="Full Name" required>
-      <input id="role" placeholder="Job Role" required>
-      <input id="email" placeholder="Email" type="email">
-      <input id="phone" placeholder="Phone Number">
-      <input id="linkedin" placeholder="LinkedIn URL">
-      <input id="github" placeholder="GitHub / Portfolio URL">
-      <div class="form-nav">
-        <button type="button" class="next-btn">Next →</button>
+    <!-- Basics -->
+    <div class="section-block">
+      <button class="section-head" aria-expanded="true" data-target="sec-basics">
+        <span>Basics</span><span class="chev">&#9656;</span>
+      </button>
+      <div class="section-body" id="sec-basics">
+        <label for="f-name">Full name</label>
+        <input type="text" id="f-name" placeholder="e.g. Priya Sharma">
+
+        <label for="f-role">Target role / headline</label>
+        <input type="text" id="f-role" placeholder="e.g. Frontend Developer">
+
+        <div class="row2">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label for="f-email">Email</label>
+            <input type="email" id="f-email" placeholder="you@email.com">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label for="f-phone">Phone</label>
+            <input type="tel" id="f-phone" placeholder="+91 90000 00000">
+          </div>
+        </div>
+
+        <div class="row2">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label for="f-location">Location</label>
+            <input type="text" id="f-location" placeholder="City, Country">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label for="f-linkedin">LinkedIn URL</label>
+            <input type="url" id="f-linkedin" placeholder="linkedin.com/in/...">
+          </div>
+        </div>
+
+        <label for="f-github">GitHub / Portfolio URL</label>
+        <input type="url" id="f-github" placeholder="github.com/...">
       </div>
     </div>
 
-    <!-- Step 2: Skills -->
-    <div class="form-step" data-step="2">
-      <h2>Skills</h2>
-      <input id="hardSkills" placeholder="Hard Skills (comma-separated)">
-      <input id="softSkills" placeholder="Soft Skills (comma-separated)">
-      <select id="skillLevel">
-        <option value="">Select Skill Level</option>
-        <option>Beginner</option>
-        <option>Intermediate</option>
-        <option>Expert</option>
-      </select>
-      <div class="form-nav">
-        <button type="button" class="prev-btn">← Previous</button>
-        <button type="button" class="next-btn">Next →</button>
+    <!-- Summary -->
+    <div class="section-block">
+      <button class="section-head" aria-expanded="true" data-target="sec-summary">
+        <span>Summary</span><span class="chev">&#9656;</span>
+      </button>
+      <div class="section-body" id="sec-summary">
+        <label for="f-summary">Professional summary</label>
+        <textarea id="f-summary" rows="4" placeholder="2-3 lines on who you are and what you're looking for."></textarea>
       </div>
     </div>
 
-    <!-- Step 3: Experience -->
-    <div class="form-step" data-step="3">
-      <h2>Experience</h2>
-      <div id="experienceContainer"></div>
-      <button type="button" id="addExperienceBtn">+ Add Job</button>
-      <div class="form-nav">
-        <button type="button" class="prev-btn">← Previous</button>
-        <button type="button" class="next-btn">Next →</button>
+    <!-- Education -->
+    <div class="section-block">
+      <button class="section-head" aria-expanded="true" data-target="sec-edu">
+        <span>Education</span><span class="chev">&#9656;</span>
+      </button>
+      <div class="section-body" id="sec-edu">
+        <div id="edu-list"></div>
+        <button class="add-btn" id="add-edu" type="button">+ Add education</button>
       </div>
     </div>
 
-    <!-- Step 4: Education -->
-    <div class="form-step" data-step="4">
-      <h2>Education</h2>
-      <div id="educationContainer"></div>
-      <button type="button" id="addEducationBtn">+ Add Education</button>
-      <div class="form-nav">
-        <button type="button" class="prev-btn">← Previous</button>
-        <button type="button" class="next-btn">Next →</button>
+    <!-- Experience -->
+    <div class="section-block">
+      <button class="section-head" aria-expanded="true" data-target="sec-exp">
+        <span>Experience</span><span class="chev">&#9656;</span>
+      </button>
+      <div class="section-body" id="sec-exp">
+        <div id="exp-list"></div>
+        <button class="add-btn" id="add-exp" type="button">+ Add experience</button>
       </div>
     </div>
 
-    <!-- Step 5: Projects -->
-    <div class="form-step" data-step="5">
-      <h2>Projects</h2>
-      <div id="projectContainer"></div>
-      <button type="button" id="addProjectBtn">+ Add Project</button>
-      <div class="form-nav">
-        <button type="button" class="prev-btn">← Previous</button>
-        <button type="button" class="next-btn">Next →</button>
+    <!-- Projects -->
+    <div class="section-block">
+      <button class="section-head" aria-expanded="true" data-target="sec-proj">
+        <span>Projects</span><span class="chev">&#9656;</span>
+      </button>
+      <div class="section-body" id="sec-proj">
+        <div id="proj-list"></div>
+        <button class="add-btn" id="add-proj" type="button">+ Add project</button>
       </div>
     </div>
 
-    <!-- Step 6: Achievements -->
-    <div class="form-step" data-step="6">
-      <h2>Achievements / Awards</h2>
-      <div id="achievementContainer"></div>
-      <button type="button" id="addAchievementBtn">+ Add Achievement</button>
-      <div class="form-nav">
-        <button type="button" class="prev-btn">← Previous</button>
-        <button type="button" class="next-btn">Next →</button>
+    <!-- Skills -->
+    <div class="section-block">
+      <button class="section-head" aria-expanded="true" data-target="sec-skills">
+        <span>Skills</span><span class="chev">&#9656;</span>
+      </button>
+      <div class="section-body" id="sec-skills">
+        <label for="f-skill-input">Add a skill</label>
+        <div class="skill-input-row">
+          <input type="text" id="f-skill-input" placeholder="e.g. JavaScript">
+          <button class="skill-add" id="skill-add-btn" type="button">Add</button>
+        </div>
+        <div class="hint">Press Enter or click Add. Click a skill to remove it.</div>
+        <div class="skill-chips" id="skill-chips"></div>
       </div>
     </div>
 
-    <!-- Step 7: Certifications -->
-    <div class="form-step" data-step="7">
-      <h2>Certifications</h2>
-      <div id="certContainer"></div>
-      <button type="button" id="addCertBtn">+ Add Certification</button>
-      <div class="form-nav">
-        <button type="button" class="prev-btn">← Previous</button>
-        <button type="button" class="next-btn">Next →</button>
+  </div>
+
+  <!-- ============ PREVIEW AREA ============ -->
+  <div class="preview-area">
+    <div class="topbar">
+      <div class="topbar-title">Editing <strong id="topbar-name">your resume</strong></div>
+      <div class="template-switch" id="templateSwitch">
+        <button class="active" data-tpl="standard" type="button">Standard</button>
+        <button data-tpl="compact" type="button">Compact</button>
       </div>
+      <button class="download-btn" id="downloadBtn" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download PDF
+      </button>
     </div>
 
-    <!-- Step 8: Languages & Hobbies -->
-    <div class="form-step" data-step="8">
-      <h2>Languages & Interests</h2>
-      <input id="languages" placeholder="Languages (comma-separated)">
-      <input id="hobbies" placeholder="Hobbies / Interests (comma-separated)">
-      <div class="form-nav">
-        <button type="button" class="prev-btn">← Previous</button>
-        <button type="submit">Generate Resume ✅</button>
-      </div>
+    <div class="preview-scroll">
+      <div class="paper" id="paper"></div>
     </div>
+  </div>
 
-  </form>
-
-  <!-- Preview & Download -->
-  <div id="preview" class="preview" style="display:none;"></div>
-  <button id="downloadBtn" style="display:none;">Download PDF</button>
 </div>
 
-<script src="script.js"></script>
+<script>
+(function(){
+
+  // ---------- State ----------
+  const state = {
+    name:"", role:"", email:"", phone:"", location:"", linkedin:"", github:"",
+    summary:"",
+    education:[],
+    experience:[],
+    projects:[],
+    skills:[],
+    template:"standard"
+  };
+
+  let idCounter = 0;
+  const newId = () => "id" + (++idCounter);
+
+  // ---------- Helpers ----------
+  function escapeHtml(str){
+    if(!str) return "";
+    return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  // Turns lines starting with "- " into bullet list, else plain paragraph
+  function renderBody(text){
+    if(!text || !text.trim()) return "";
+    const lines = text.split("\n").map(l=>l.trim()).filter(Boolean);
+    const bulletLines = lines.filter(l=>l.startsWith("-"));
+    if(bulletLines.length === lines.length && lines.length > 0){
+      return "<ul>" + lines.map(l => "<li>" + escapeHtml(l.replace(/^-+\s*/,"")) + "</li>").join("") + "</ul>";
+    }
+    return "<p style='margin:4px 0 0;'>" + escapeHtml(text).replace(/\n/g,"<br>") + "</p>";
+  }
+
+  function formatDateRange(start, end, current){
+    const s = escapeHtml(start || "");
+    const e = current ? "Present" : escapeHtml(end || "");
+    if(!s && !e) return "";
+    if(s && e) return s + " – " + e;
+    return s || e;
+  }
+
+  // ---------- Entry factory ----------
+  function makeEntry(kind){
+    if(kind === "edu"){
+      return {id:newId(), school:"", degree:"", start:"", end:"", details:""};
+    }
+    if(kind === "exp"){
+      return {id:newId(), company:"", title:"", start:"", end:"", current:false, details:""};
+    }
+    if(kind === "proj"){
+      return {id:newId(), name:"", stack:"", details:""};
+    }
+  }
+
+  // ---------- Render: Education list (form) ----------
+  function renderEduForm(){
+    const wrap = document.getElementById("edu-list");
+    wrap.innerHTML = "";
+    state.education.forEach(item=>{
+      const card = document.createElement("div");
+      card.className = "entry-card";
+      card.innerHTML = `
+        <button class="entry-remove" type="button" data-remove="edu" data-id="${item.id}">Remove</button>
+        <label>School / institution</label>
+        <input type="text" data-field="school" data-id="${item.id}" value="${escapeHtml(item.school)}" placeholder="e.g. Aditya Engineering College">
+        <label>Degree</label>
+        <input type="text" data-field="degree" data-id="${item.id}" value="${escapeHtml(item.degree)}" placeholder="e.g. B.Tech Information Technology">
+        <div class="row2">
+          <div><label>Start</label><input type="text" data-field="start" data-id="${item.id}" value="${escapeHtml(item.start)}" placeholder="2023"></div>
+          <div><label>End</label><input type="text" data-field="end" data-id="${item.id}" value="${escapeHtml(item.end)}" placeholder="2027"></div>
+        </div>
+        <label>Details (one per line, start with - for bullets)</label>
+        <textarea data-field="details" data-id="${item.id}" rows="2" placeholder="- CGPA: 9.0">${escapeHtml(item.details)}</textarea>
+      `;
+      wrap.appendChild(card);
+    });
+  }
+
+  function renderExpForm(){
+    const wrap = document.getElementById("exp-list");
+    wrap.innerHTML = "";
+    state.experience.forEach(item=>{
+      const card = document.createElement("div");
+      card.className = "entry-card";
+      card.innerHTML = `
+        <button class="entry-remove" type="button" data-remove="exp" data-id="${item.id}">Remove</button>
+        <label>Company</label>
+        <input type="text" data-field="company" data-id="${item.id}" value="${escapeHtml(item.company)}" placeholder="e.g. Atamai Solutions Pvt Ltd">
+        <label>Title</label>
+        <input type="text" data-field="title" data-id="${item.id}" value="${escapeHtml(item.title)}" placeholder="e.g. Frontend Developer Intern">
+        <div class="row2">
+          <div><label>Start</label><input type="text" data-field="start" data-id="${item.id}" value="${escapeHtml(item.start)}" placeholder="May 2025"></div>
+          <div><label>End</label><input type="text" data-field="end" data-id="${item.id}" value="${escapeHtml(item.end)}" placeholder="Jul 2025" ${item.current?"disabled":""}></div>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:12.5px;">
+          <input type="checkbox" data-field="current" data-id="${item.id}" ${item.current?"checked":""} style="width:auto;"> I currently work here
+        </label>
+        <label>What you did (one per line, start with - for bullets)</label>
+        <textarea data-field="details" data-id="${item.id}" rows="3" placeholder="- Built feature X using Y&#10;- Improved Z by N%">${escapeHtml(item.details)}</textarea>
+      `;
+      wrap.appendChild(card);
+    });
+  }
+
+  function renderProjForm(){
+    const wrap = document.getElementById("proj-list");
+    wrap.innerHTML = "";
+    state.projects.forEach(item=>{
+      const card = document.createElement("div");
+      card.className = "entry-card";
+      card.innerHTML = `
+        <button class="entry-remove" type="button" data-remove="proj" data-id="${item.id}">Remove</button>
+        <label>Project name</label>
+        <input type="text" data-field="name" data-id="${item.id}" value="${escapeHtml(item.name)}" placeholder="e.g. Resume Builder">
+        <label>Tech stack</label>
+        <input type="text" data-field="stack" data-id="${item.id}" value="${escapeHtml(item.stack)}" placeholder="e.g. HTML, CSS, JavaScript">
+        <label>Details (one per line, start with - for bullets)</label>
+        <textarea data-field="details" data-id="${item.id}" rows="3" placeholder="- Built X to do Y">${escapeHtml(item.details)}</textarea>
+      `;
+      wrap.appendChild(card);
+    });
+  }
+
+  // ---------- Render: Skills (form) ----------
+  function renderSkillChips(){
+    const wrap = document.getElementById("skill-chips");
+    wrap.innerHTML = "";
+    state.skills.forEach((s, i)=>{
+      const chip = document.createElement("div");
+      chip.className = "chip";
+      chip.innerHTML = `<span>${escapeHtml(s)}</span><button type="button" data-skill-index="${i}" aria-label="Remove ${escapeHtml(s)}">&times;</button>`;
+      wrap.appendChild(chip);
+    });
+  }
+
+  // ---------- Render: Preview (resume paper) ----------
+  function renderPaper(){
+    const paper = document.getElementById("paper");
+    paper.className = "paper" + (state.template === "compact" ? " compact" : "");
+
+    const contactBits = [];
+    if(state.location) contactBits.push(`<span>${escapeHtml(state.location)}</span>`);
+    if(state.email) contactBits.push(`<span>${escapeHtml(state.email)}</span>`);
+    if(state.phone) contactBits.push(`<span>${escapeHtml(state.phone)}</span>`);
+    if(state.linkedin) contactBits.push(`<span><a href="${escapeHtml(state.linkedin)}" target="_blank" rel="noopener">${escapeHtml(state.linkedin.replace(/^https?:\/\//,''))}</a></span>`);
+    if(state.github) contactBits.push(`<span><a href="${escapeHtml(state.github)}" target="_blank" rel="noopener">${escapeHtml(state.github.replace(/^https?:\/\//,''))}</a></span>`);
+
+    let html = "";
+    html += `<h1 class="r-name">${state.name ? escapeHtml(state.name) : '<span class="empty-msg">Your Name</span>'}</h1>`;
+    if(state.role) html += `<div class="r-role">${escapeHtml(state.role)}</div>`;
+    if(contactBits.length) html += `<div class="r-contact">${contactBits.join("")}</div>`;
+    else html += `<div class="r-contact"></div>`;
+
+    if(state.summary && state.summary.trim()){
+      html += `<div class="r-section"><div class="r-section-title">Summary</div><p class="r-summary">${escapeHtml(state.summary)}</p></div>`;
+    }
+
+    if(state.education.length){
+      html += `<div class="r-section"><div class="r-section-title">Education</div>`;
+      state.education.forEach(e=>{
+        if(!e.school && !e.degree) return;
+        html += `<div class="r-item">
+          <div class="r-item-head">
+            <p class="r-item-title">${escapeHtml(e.school || "School")}</p>
+            <span class="r-item-date">${formatDateRange(e.start, e.end)}</span>
+          </div>
+          ${e.degree ? `<div class="r-item-sub">${escapeHtml(e.degree)}</div>` : ""}
+          ${renderBody(e.details)}
+        </div>`;
+      });
+      html += `</div>`;
+    }
+
+    if(state.experience.length){
+      html += `<div class="r-section"><div class="r-section-title">Experience</div>`;
+      state.experience.forEach(x=>{
+        if(!x.company && !x.title) return;
+        html += `<div class="r-item">
+          <div class="r-item-head">
+            <p class="r-item-title">${escapeHtml(x.title || "Role")}</p>
+            <span class="r-item-date">${formatDateRange(x.start, x.end, x.current)}</span>
+          </div>
+          ${x.company ? `<div class="r-item-sub">${escapeHtml(x.company)}</div>` : ""}
+          ${renderBody(x.details)}
+        </div>`;
+      });
+      html += `</div>`;
+    }
+
+    if(state.projects.length){
+      html += `<div class="r-section"><div class="r-section-title">Projects</div>`;
+      state.projects.forEach(p=>{
+        if(!p.name) return;
+        html += `<div class="r-item">
+          <div class="r-item-head">
+            <p class="r-item-title">${escapeHtml(p.name)}</p>
+          </div>
+          ${p.stack ? `<div class="r-item-sub">${escapeHtml(p.stack)}</div>` : ""}
+          ${renderBody(p.details)}
+        </div>`;
+      });
+      html += `</div>`;
+    }
+
+    if(state.skills.length){
+      html += `<div class="r-section"><div class="r-section-title">Skills</div>
+        <div class="r-skills">${state.skills.map(s=>`<span class="r-skill-pill">${escapeHtml(s)}</span>`).join("")}</div>
+      </div>`;
+    }
+
+    paper.innerHTML = html;
+
+    document.getElementById("topbar-name").textContent = state.name ? state.name + "'s resume" : "your resume";
+    document.title = state.name ? state.name + " — Resume" : "Resume Builder";
+  }
+
+  function renderAll(){
+    renderEduForm();
+    renderExpForm();
+    renderProjForm();
+    renderSkillChips();
+    renderPaper();
+  }
+
+  // ---------- Event wiring ----------
+
+  // Basics + summary (direct field binds)
+  const directFields = {
+    "f-name":"name", "f-role":"role", "f-email":"email", "f-phone":"phone",
+    "f-location":"location", "f-linkedin":"linkedin", "f-github":"github",
+    "f-summary":"summary"
+  };
+  Object.keys(directFields).forEach(id=>{
+    document.getElementById(id).addEventListener("input", (e)=>{
+      state[directFields[id]] = e.target.value;
+      renderPaper();
+    });
+  });
+
+  // Collapsible sections
+  document.querySelectorAll(".section-head").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const targetId = btn.getAttribute("data-target");
+      const body = document.getElementById(targetId);
+      const expanded = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!expanded));
+      body.classList.toggle("collapsed", expanded);
+    });
+  });
+
+  // Generic delegated input handler for dynamic entry cards
+  document.getElementById("formPanel").addEventListener("input", (e)=>{
+    const field = e.target.getAttribute("data-field");
+    const id = e.target.getAttribute("data-id");
+    if(!field || !id) return;
+
+    let list = null;
+    if(document.getElementById("edu-list").contains(e.target)) list = state.education;
+    else if(document.getElementById("exp-list").contains(e.target)) list = state.experience;
+    else if(document.getElementById("proj-list").contains(e.target)) list = state.projects;
+    if(!list) return;
+
+    const entry = list.find(x=>x.id === id);
+    if(!entry) return;
+
+    if(e.target.type === "checkbox"){
+      entry[field] = e.target.checked;
+      if(field === "current") renderExpForm();
+    } else {
+      entry[field] = e.target.value;
+    }
+    renderPaper();
+  });
+
+  // Add buttons
+  document.getElementById("add-edu").addEventListener("click", ()=>{
+    state.education.push(makeEntry("edu"));
+    renderEduForm();
+    renderPaper();
+  });
+  document.getElementById("add-exp").addEventListener("click", ()=>{
+    state.experience.push(makeEntry("exp"));
+    renderExpForm();
+    renderPaper();
+  });
+  document.getElementById("add-proj").addEventListener("click", ()=>{
+    state.projects.push(makeEntry("proj"));
+    renderProjForm();
+    renderPaper();
+  });
+
+  // Remove buttons (delegated)
+  document.getElementById("formPanel").addEventListener("click", (e)=>{
+    const removeKind = e.target.getAttribute("data-remove");
+    if(!removeKind) return;
+    const id = e.target.getAttribute("data-id");
+    if(removeKind === "edu"){
+      state.education = state.education.filter(x=>x.id !== id);
+      renderEduForm();
+    } else if(removeKind === "exp"){
+      state.experience = state.experience.filter(x=>x.id !== id);
+      renderExpForm();
+    } else if(removeKind === "proj"){
+      state.projects = state.projects.filter(x=>x.id !== id);
+      renderProjForm();
+    }
+    renderPaper();
+  });
+
+  // Skills
+  function addSkill(){
+    const input = document.getElementById("f-skill-input");
+    const val = input.value.trim();
+    if(!val) return;
+    if(state.skills.includes(val)){ input.value=""; return; }
+    state.skills.push(val);
+    input.value = "";
+    renderSkillChips();
+    renderPaper();
+  }
+  document.getElementById("skill-add-btn").addEventListener("click", addSkill);
+  document.getElementById("f-skill-input").addEventListener("keydown", (e)=>{
+    if(e.key === "Enter"){ e.preventDefault(); addSkill(); }
+  });
+  document.getElementById("skill-chips").addEventListener("click", (e)=>{
+    const idx = e.target.getAttribute("data-skill-index");
+    if(idx === null) return;
+    state.skills.splice(Number(idx), 1);
+    renderSkillChips();
+    renderPaper();
+  });
+
+  // Template switch
+  document.getElementById("templateSwitch").addEventListener("click", (e)=>{
+    const btn = e.target.closest("button[data-tpl]");
+    if(!btn) return;
+    state.template = btn.getAttribute("data-tpl");
+    document.querySelectorAll("#templateSwitch button").forEach(b=>b.classList.toggle("active", b===btn));
+    renderPaper();
+  });
+
+  // Download as PDF (browser print -> Save as PDF)
+  document.getElementById("downloadBtn").addEventListener("click", ()=>{
+    window.print();
+  });
+
+  // ---------- Seed with one empty entry per section so the form isn't bare ----------
+  state.education.push(makeEntry("edu"));
+  state.experience.push(makeEntry("exp"));
+  state.projects.push(makeEntry("proj"));
+
+  renderAll();
+
+})();
+</script>
+
 </body>
 </html>
